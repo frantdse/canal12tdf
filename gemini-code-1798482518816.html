@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500&family=Poppins:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .tv-bar {
+      display: inline-flex;
+      align-items: stretch;
+      height: 44px;
+      border-radius: 6px 0 0 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(40, 10, 15, 0.32);
+      white-space: nowrap;
+    }
+
+    /* Bloque 1: Ciudad (Blanco limpio + borde celeste, sin espaciado extra) */
+    .city-box {
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 22px;
+      min-width: 210px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      border-right: 2px solid #38bdf8;
+      overflow: hidden;
+    }
+
+    /* Bloque 2: Temperatura (Celeste / azul cielo) */
+    .temp-box {
+      background: linear-gradient(90deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 22px;
+      min-width: 96px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+    }
+
+    .slot {
+      display: inline-block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slot.slide-out-up {
+      transform: translateY(-135%);
+    }
+
+    .slot.slide-in-prep {
+      transition: none;
+      transform: translateY(135%);
+    }
+
+    /* Bloque 3: Hora (Bordo / vino oscuro broadcast) */
+    .clock-box {
+      background: linear-gradient(90deg, #9f1239 0%, #4c0519 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px;
+      min-width: 108px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tv-bar">
+    <div class="city-box"><span id="city" class="slot">CARGANDO...</span></div>
+    <div class="temp-box"><span id="temp" class="slot">--°</span></div>
+    <div id="clock" class="clock-box">--:--</div>
+  </div>
+
+  <script>
+    const CIUDADES = [
+      { nombre: "USHUAIA", lat: -54.8019, lon: -68.3030 },
+      { nombre: "TOLHUIN", lat: -54.5108, lon: -67.1955 },
+      { nombre: "RÍO GRANDE", lat: -53.7877, lon: -67.7095 },
+      { nombre: "BASE ESPERANZA", lat: -63.3983, lon: -56.9967 },
+      { nombre: "ISLAS MALVINAS", lat: -51.7963, lon: -59.5236 }
+    ];
+
+    const SEGUNDOS_POR_CIUDAD = 6;
+    let datosClima = CIUDADES.map(c => ({ nombre: c.nombre, temp: "--°" }));
+    let indiceActual = 0;
+
+    function actualizarReloj() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("clock").textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function formatearTemp(valor) {
+      const partes = valor.toFixed(1).split(".");
+      return `${partes[0]}°${partes[1]}`;
+    }
+
+    async function cargarTodosLosClimas() {
+      const promesas = CIUDADES.map(async (c) => {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m&timezone=auto`;
+          const res = await fetch(url);
+          const data = await res.json();
+          return {
+            nombre: c.nombre,
+            temp: formatearTemp(data.current.temperature_2m)
+          };
+        } catch {
+          return { nombre: c.nombre, temp: "--°" };
+        }
+      });
+
+      datosClima = await Promise.all(promesas);
+      mostrarCiudad(indiceActual, true);
+    }
+
+    function deslizarElemento(el, nuevoTexto, inmediato = false) {
+      if (inmediato) {
+        el.textContent = nuevoTexto;
+        return;
+      }
+
+      el.classList.add("slide-out-up");
+
+      setTimeout(() => {
+        el.classList.add("slide-in-prep");
+        el.textContent = nuevoTexto;
+        void el.offsetHeight;
+        el.classList.remove("slide-out-up");
+
+        requestAnimationFrame(() => {
+          el.classList.remove("slide-in-prep");
+        });
+      }, 380);
+    }
+
+    function mostrarCiudad(index, inmediato = false) {
+      const item = datosClima[index];
+      deslizarElemento(document.getElementById("city"), item.nombre, inmediato);
+      deslizarElemento(document.getElementById("temp"), item.temp, inmediato);
+    }
+
+    actualizarReloj();
+    setInterval(actualizarReloj, 1000);
+
+    cargarTodosLosClimas();
+    setInterval(cargarTodosLosClimas, 15 * 60 * 1000);
+
+    setInterval(() => {
+      indiceActual = (indiceActual + 1) % datosClima.length;
+      mostrarCiudad(indiceActual);
+    }, SEGUNDOS_POR_CIUDAD * 1000);
+  </script>
+</body>
+</html>
