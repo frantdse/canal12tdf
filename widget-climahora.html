@@ -19,29 +19,29 @@
     .tv-bar {
       display: inline-flex;
       align-items: stretch;
-      height: 56px;
-      border-radius: 8px 0 0 8px;
+      height: 92px;
+      border-radius: 12px 0 0 12px;
       overflow: hidden;
-      box-shadow: 0 4px 16px rgba(40, 10, 15, 0.34);
+      box-shadow: 0 6px 24px rgba(40, 10, 15, 0.38);
       white-space: nowrap;
     }
 
-    /* Bloque 1: Ciudad (más corto que antes, texto grande con auto-ajuste) */
+    /* Bloque 1: Ciudad (acotado en proporción, bien grande con auto-ajuste) */
     .city-box {
       background: #ffffff;
       color: #0f172a;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 12px;
-      width: 168px;
-      flex: 0 0 168px;
+      padding: 0 16px;
+      width: 268px;
+      flex: 0 0 268px;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 22px;
+      font-size: 36px;
       font-weight: 500;
-      letter-spacing: -0.25px;
+      letter-spacing: -0.35px;
       text-transform: uppercase;
-      border-right: 3px solid #38bdf8;
+      border-right: 4px solid #38bdf8;
       overflow: hidden;
     }
 
@@ -52,13 +52,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 16px;
-      width: 118px;
-      flex: 0 0 118px;
+      padding: 0 24px;
+      width: 192px;
+      flex: 0 0 192px;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 24px;
+      font-size: 40px;
       font-weight: 500;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
     }
@@ -86,14 +86,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 20px;
-      width: 138px;
-      flex: 0 0 138px;
+      padding: 0 30px;
+      width: 228px;
+      flex: 0 0 228px;
       font-family: 'Poppins', sans-serif;
-      font-size: 28px;
+      font-size: 46px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
   </style>
 </head>
@@ -134,10 +134,10 @@
       el.style.setProperty("--sx", 1);
       el.style.transform = "scaleX(1)";
 
-      const anchoDisponible = caja.clientWidth - 20;
+      const anchoDisponible = caja.clientWidth - 28;
       const anchoTexto = el.scrollWidth;
       if (anchoTexto > anchoDisponible && anchoDisponible > 0) {
-        const sx = Math.max(0.68, anchoDisponible / anchoTexto);
+        const sx = Math.max(0.64, anchoDisponible / anchoTexto);
         el.style.setProperty("--sx", sx.toFixed(3));
         el.style.transform = `scaleX(${sx.toFixed(3)})`;
       }
