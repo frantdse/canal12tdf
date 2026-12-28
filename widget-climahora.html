@@ -19,28 +19,29 @@
     .tv-bar {
       display: inline-flex;
       align-items: stretch;
-      height: 44px;
-      border-radius: 6px 0 0 6px;
+      height: 56px;
+      border-radius: 8px 0 0 8px;
       overflow: hidden;
-      box-shadow: 0 2px 12px rgba(40, 10, 15, 0.32);
+      box-shadow: 0 4px 16px rgba(40, 10, 15, 0.34);
       white-space: nowrap;
     }
 
-    /* Bloque 1: Ciudad (Blanco limpio + borde celeste, sin espaciado extra) */
+    /* Bloque 1: Ciudad (más corto que antes, texto grande con auto-ajuste) */
     .city-box {
       background: #ffffff;
       color: #0f172a;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 22px;
-      min-width: 210px;
+      padding: 0 12px;
+      width: 168px;
+      flex: 0 0 168px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 22px;
       font-weight: 500;
-      letter-spacing: 0;
+      letter-spacing: -0.25px;
       text-transform: uppercase;
-      border-right: 2px solid #38bdf8;
+      border-right: 3px solid #38bdf8;
       overflow: hidden;
     }
 
@@ -51,29 +52,31 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 22px;
-      min-width: 96px;
+      padding: 0 16px;
+      width: 118px;
+      flex: 0 0 118px;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 500;
-      letter-spacing: 0;
+      letter-spacing: -0.2px;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
     }
 
     .slot {
       display: inline-block;
+      transform-origin: center center;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
     .slot.slide-out-up {
-      transform: translateY(-135%);
+      transform: translateY(-135%) scaleX(var(--sx, 1));
     }
 
     .slot.slide-in-prep {
       transition: none;
-      transform: translateY(135%);
+      transform: translateY(135%) scaleX(var(--sx, 1));
     }
 
     /* Bloque 3: Hora (Bordo / vino oscuro broadcast) */
@@ -83,10 +86,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 24px;
-      min-width: 108px;
+      padding: 0 20px;
+      width: 138px;
+      flex: 0 0 138px;
       font-family: 'Poppins', sans-serif;
-      font-size: 24px;
+      font-size: 28px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.4px;
@@ -125,6 +129,20 @@
       return `${partes[0]}°${partes[1]}`;
     }
 
+    function ajustarEscalaCiudad(el) {
+      const caja = el.parentElement;
+      el.style.setProperty("--sx", 1);
+      el.style.transform = "scaleX(1)";
+
+      const anchoDisponible = caja.clientWidth - 20;
+      const anchoTexto = el.scrollWidth;
+      if (anchoTexto > anchoDisponible && anchoDisponible > 0) {
+        const sx = Math.max(0.68, anchoDisponible / anchoTexto);
+        el.style.setProperty("--sx", sx.toFixed(3));
+        el.style.transform = `scaleX(${sx.toFixed(3)})`;
+      }
+    }
+
     async function cargarTodosLosClimas() {
       const promesas = CIUDADES.map(async (c) => {
         try {
@@ -144,9 +162,10 @@
       mostrarCiudad(indiceActual, true);
     }
 
-    function deslizarElemento(el, nuevoTexto, inmediato = false) {
+    function deslizarElemento(el, nuevoTexto, inmediato = false, esCiudad = false) {
       if (inmediato) {
         el.textContent = nuevoTexto;
+        if (esCiudad) ajustarEscalaCiudad(el);
         return;
       }
 
@@ -155,6 +174,7 @@
       setTimeout(() => {
         el.classList.add("slide-in-prep");
         el.textContent = nuevoTexto;
+        if (esCiudad) ajustarEscalaCiudad(el);
         void el.offsetHeight;
         el.classList.remove("slide-out-up");
 
@@ -166,8 +186,8 @@
 
     function mostrarCiudad(index, inmediato = false) {
       const item = datosClima[index];
-      deslizarElemento(document.getElementById("city"), item.nombre, inmediato);
-      deslizarElemento(document.getElementById("temp"), item.temp, inmediato);
+      deslizarElemento(document.getElementById("city"), item.nombre, inmediato, true);
+      deslizarElemento(document.getElementById("temp"), item.temp, inmediato, false);
     }
 
     actualizarReloj();
